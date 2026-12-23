@@ -1,0 +1,6 @@
+on: workflow_dispatch
+permissions: {contents: read, id-token: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps: [{uses: btr-rename-test/shared-ci@v1}]

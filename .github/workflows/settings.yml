@@ -1,0 +1,14 @@
+on: workflow_dispatch
+permissions: {contents: read, id-token: write}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - env: {A: "${{ secrets.ORG_DUMMY }}", B: "${{ secrets.REPO_DUMMY }}", C: "${{ secrets.ENV_DUMMY }}", D: "${{ vars.ORG_VAR }}"}
+        run: |
+          [ "$A" = org-dummy ] && echo "RESULT org secret ok" || echo "RESULT org secret MISSING"
+          [ "$B" = repo-dummy ] && echo "RESULT repo secret ok" || echo "RESULT repo secret MISSING"
+          [ "$C" = env-dummy ] && echo "RESULT env secret ok" || echo "RESULT env secret MISSING"
+          [ "$D" = var-dummy ] && echo "RESULT org variable ok" || echo "RESULT org variable MISSING"
+          curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=t" | jq -r '.value|split(".")[1]|gsub("-";"+")|gsub("_";"/")|. + ("="*((4-length%4)%4))|@base64d|fromjson|"RESULT identity \(.job_workflow_ref) | \(.sub)"'
